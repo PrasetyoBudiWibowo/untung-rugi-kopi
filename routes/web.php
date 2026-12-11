@@ -22,7 +22,6 @@ Route::middleware('auth')->group(function () {
     // Aksi (JSON)
     Route::post('ingredients', [IngredientController::class, 'createIngredient'])->name('ingredients.store');
     Route::put('ingredients/{code}', [IngredientController::class, 'updateIngredient'])->name('ingredients.update');
-    Route::delete('ingredients/{code}', [IngredientController::class, 'deleteIngredient'])->name('ingredients.destroy');
     Route::post('ingredients/{code}/activate', [IngredientController::class, 'activateIngredient'])->name('ingredients.activate');
     Route::post('ingredients/{code}/deactivate', [IngredientController::class, 'deactivateIngredient'])->name('ingredients.deactivate');
 });

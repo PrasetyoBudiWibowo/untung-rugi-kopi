@@ -378,42 +378,6 @@ class IngredientService
         }
     }
 
-    public function deleteIngredient(string $code)
-    {
-        try {
-            DB::beginTransaction();
-
-            $current = MasterIngredientModels::query()->lockForUpdate()->find($code);
-
-            if (!$current) {
-                DB::rollBack();
-
-                return ['status' => false, 'code' => 404, 'message' => 'Bahan tidak ditemukan'];
-            }
-
-            if ($this->isUsed($current)) {
-                DB::rollBack();
-
-                return [
-                    'status'  => false,
-                    'code'    => 422,
-                    'message' => 'Bahan sudah pernah dipakai, jadi tidak bisa dihapus. Nonaktifkan saja.',
-                ];
-            }
-
-            $name = $current->name;
-            $current->delete();
-
-            DB::commit();
-
-            return ['status' => true, 'message' => "Bahan {$name} dihapus."];
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            Log::error('deleteIngredient failed: ' . $e->getMessage());
-
-            return ['status' => false, 'code' => 500, 'message' => 'Terjadi kesalahan saat menghapus bahan'];
-        }
-    }
 
     public function isUsed(MasterIngredientModels $ingredient): bool
     {

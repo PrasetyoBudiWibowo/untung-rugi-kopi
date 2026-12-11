@@ -39,18 +39,6 @@
             </button>
         </form>
         @endif
-
-        @unless ($usage['is_used'])
-        <form method="POST" action="{{ route('ingredients.destroy', $ingredient) }}"
-            onsubmit="return confirm('Hapus bahan ini secara permanen? Tindakan ini tidak bisa dibatalkan.');">
-            @csrf
-            @method('DELETE')
-            <button type="submit"
-                class="rounded-md border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
-                Hapus
-            </button>
-        </form>
-        @endunless
     </div>
 </div>
 

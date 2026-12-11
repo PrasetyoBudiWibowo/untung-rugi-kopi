@@ -246,41 +246,6 @@ class IngredientTest extends TestCase
         ]);
     }
 
-    public function test_bahan_yang_sudah_dipakai_tidak_bisa_dihapus_tetapi_yang_belum_bisa(): void
-    {
-        $used = $this->makeIngredient('GULA', 'Gula', 'gram');
-        TrxPurchaseModels::create([
-            'master_ingredient_code' => $used->master_ingredient_code,
-            'purchased_at' => '2026-12-01',
-            'quantity' => '1000',
-            'total_price' => '18000',
-        ]);
-        $unused = $this->makeIngredient('SALAH', 'Bahan Salah Input', 'pcs');
-
-        $this->actingAs($this->owner)
-            ->deleteJson(route('ingredients.destroy', $used))
-            ->assertStatus(422)
-            ->assertJson(['status' => false]);
-
-        $this->assertDatabaseHas('master_ingredient', ['ingredient_code' => 'GULA']);
-
-        $code = $unused->master_ingredient_code;
-
-        $this->actingAs($this->owner)
-            ->deleteJson(route('ingredients.destroy', $unused))
-            ->assertOk()
-            ->assertJson([
-                'status' => true,
-                'redirect' => route('ingredients.index'),
-            ]);
-
-        $this->assertDatabaseMissing('master_ingredient', ['master_ingredient_code' => $code]);
-        $this->assertDatabaseHas('riwayat_master_ingredient', [
-            'master_ingredient_code' => $code,
-            'action' => 'deleted',
-        ]);
-    }
-
     public function test_bahan_olahan_tidak_bisa_diaktifkan_jika_sumbernya_nonaktif(): void
     {
         $raw = $this->makeIngredient('BJ-KOPI', 'Biji Kopi', 'gram', 'raw', null, false);

@@ -234,32 +234,6 @@ class IngredientController extends Controller
         }
     }
 
-    public function deleteIngredient(string $code)
-    {
-        try {
-            $result = $this->ingredientService->deleteIngredient($code);
-
-            if (!$result['status']) {
-                return $this->failResponse($result);
-            }
-
-            session()->flash('success', $result['message']);
-
-            return response()->json([
-                'status'   => true,
-                'message'  => $result['message'],
-                'redirect' => route('ingredients.index'),
-            ]);
-        } catch (\Throwable $th) {
-            Log::error('deleteIngredient failed: ' . $th->getMessage());
-
-            return response()->json([
-                'status'  => false,
-                'message' => 'Terjadi kesalahan pada server',
-            ], 500);
-        }
-    }
-
     private function failResponse(array $result)
     {
         $body = [
