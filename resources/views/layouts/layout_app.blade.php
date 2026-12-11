@@ -11,7 +11,7 @@
 <body class="min-h-screen bg-stone-100 text-stone-800 antialiased">
     @php
     $navItems = [
-    ['label' => 'Beranda', 'route' => 'home', 'pattern' => 'home'],
+    ['label' => 'Bahan', 'route' => 'ingredients.index', 'pattern' => 'ingredients.*'],
     ];
     @endphp
 
