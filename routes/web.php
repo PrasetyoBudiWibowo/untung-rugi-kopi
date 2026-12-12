@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\IngredientController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -24,4 +25,15 @@ Route::middleware('auth')->group(function () {
     Route::put('ingredients/{code}', [IngredientController::class, 'updateIngredient'])->name('ingredients.update');
     Route::post('ingredients/{code}/activate', [IngredientController::class, 'activateIngredient'])->name('ingredients.activate');
     Route::post('ingredients/{code}/deactivate', [IngredientController::class, 'deactivateIngredient'])->name('ingredients.deactivate');
+
+    // Pembelian: halaman (Blade)
+    Route::get('purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+    Route::get('purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
+    Route::get('purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
+    Route::get('purchases/{purchase}/edit', [PurchaseController::class, 'edit'])->name('purchases.edit');
+
+    // Pembelian: aksi (JSON)
+    Route::post('purchases', [PurchaseController::class, 'createPurchase'])->name('purchases.store');
+    Route::put('purchases/{code}', [PurchaseController::class, 'updatePurchase'])->name('purchases.update');
+    Route::post('purchases/{code}/cancel', [PurchaseController::class, 'cancelPurchase'])->name('purchases.cancel');
 });
