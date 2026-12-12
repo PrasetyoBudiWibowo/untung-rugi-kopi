@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\MasterIngredientModels;
 use App\Models\MasterMenuModels;
+use App\Models\RiwayatMasterIngredientModels;
+use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +14,14 @@ use Illuminate\Support\Facades\Log;
 
 class IngredientService
 {
+    private const TRACKED_FIELDS = [
+        'ingredient_code',
+        'name',
+        'unit',
+        'type',
+        'source_master_ingredient_code',
+    ];
+
     protected $formTokenService;
     protected $costCalculator;
 
@@ -23,6 +33,43 @@ class IngredientService
         $this->costCalculator = $costCalculator;
     }
 
+    private function generateIngredientCode(Carbon $now)
+    {
+        $prefix = MasterIngredientModels::CODE_PREFIX . '-' . $now->format('Ymd') . '-';
+
+        $last = MasterIngredientModels::where('master_ingredient_code', 'LIKE', $prefix . '%')
+            ->lockForUpdate()
+            ->orderBy('master_ingredient_code', 'DESC')
+            ->first();
+
+        if (!$last) {
+            return $prefix . '0001';
+        }
+
+        $lastNumber = substr($last->master_ingredient_code, -4);
+        $newNumber = str_pad(intval($lastNumber) + 1, 4, '0', STR_PAD_LEFT);
+
+        return $prefix . $newNumber;
+    }
+
+    private function generateRiwayatIngredientCode(Carbon $now)
+    {
+        $prefix = 'RWBH-' . $now->format('Ymd') . '-';
+
+        $last = RiwayatMasterIngredientModels::where('riwayat_master_ingredient_code', 'LIKE', $prefix . '%')
+            ->lockForUpdate()
+            ->orderBy('riwayat_master_ingredient_code', 'DESC')
+            ->first();
+
+        if (!$last) {
+            return $prefix . '0001';
+        }
+
+        $lastNumber = substr($last->riwayat_master_ingredient_code, -4);
+        $newNumber = str_pad(intval($lastNumber) + 1, 4, '0', STR_PAD_LEFT);
+
+        return $prefix . $newNumber;
+    }
 
     public function getAllIngredient(array $filters)
     {
@@ -157,12 +204,14 @@ class IngredientService
         return $token !== '' && DB::table('sys_form_token')->where('token', $token)->exists();
     }
 
-
     public function createIngredient(array $data, string $formToken)
     {
         try {
             DB::beginTransaction();
 
+            $now = Carbon::now('Asia/Jakarta');
+
+            // Formulir yang sama sudah pernah tersimpan (klik ganda): anggap berhasil.
             if (! $this->formTokenService->consume($formToken, 'ingredient_create', Auth::id())) {
                 DB::rollBack();
 
@@ -173,7 +222,19 @@ class IngredientService
                 ];
             }
 
-            $ingredient = MasterIngredientModels::create($this->normalizeFields($data));
+            $ingredient = MasterIngredientModels::create(array_merge(
+                $this->normalizeFields($data),
+                [
+                    'master_ingredient_code' => $this->generateIngredientCode($now),
+                    'is_active'              => true,
+                    'created_by_user_id'     => Auth::id(),
+                    'created_at'             => $now,
+                    'updated_by_user_id'     => Auth::id(),
+                    'updated_at'             => $now,
+                ]
+            ));
+
+            $this->writeRiwayat($ingredient, 'created', null, $now);
 
             DB::commit();
 
@@ -206,6 +267,8 @@ class IngredientService
     {
         try {
             DB::beginTransaction();
+
+            $now = Carbon::now('Asia/Jakarta');
 
             $current = MasterIngredientModels::query()->lockForUpdate()->find($code);
 
@@ -247,8 +310,21 @@ class IngredientService
                 ];
             }
 
-            $current->fill($fields);
-            $current->save();
+            $before = $current->only(self::TRACKED_FIELDS);
+            $changes = $this->collectChanges($before, $fields);
+
+            if ($changes === []) {
+                DB::rollBack();
+
+                return ['status' => true, 'message' => 'Tidak ada perubahan.'];
+            }
+
+            $current->update(array_merge($fields, [
+                'updated_by_user_id' => Auth::id(),
+                'updated_at'         => $now,
+            ]));
+
+            $this->writeRiwayat($current, 'updated', $changes, $now);
 
             DB::commit();
 
@@ -269,6 +345,8 @@ class IngredientService
     {
         try {
             DB::beginTransaction();
+
+            $now = Carbon::now('Asia/Jakarta');
 
             $current = MasterIngredientModels::query()->lockForUpdate()->find($code);
 
@@ -300,7 +378,15 @@ class IngredientService
                 }
             }
 
-            $current->update(['is_active' => true]);
+            $current->update([
+                'is_active'          => true,
+                'updated_by_user_id' => Auth::id(),
+                'updated_at'         => $now,
+            ]);
+
+            $this->writeRiwayat($current, 'activated', [
+                'is_active' => ['old' => false, 'new' => true],
+            ], $now);
 
             DB::commit();
 
@@ -317,6 +403,8 @@ class IngredientService
     {
         try {
             DB::beginTransaction();
+
+            $now = Carbon::now('Asia/Jakarta');
 
             $current = MasterIngredientModels::query()->lockForUpdate()->find($code);
 
@@ -365,7 +453,15 @@ class IngredientService
                 ];
             }
 
-            $current->update(['is_active' => false]);
+            $current->update([
+                'is_active'          => false,
+                'updated_by_user_id' => Auth::id(),
+                'updated_at'         => $now,
+            ]);
+
+            $this->writeRiwayat($current, 'deactivated', [
+                'is_active' => ['old' => true, 'new' => false],
+            ], $now);
 
             DB::commit();
 
@@ -378,7 +474,56 @@ class IngredientService
         }
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pembantu
+    |--------------------------------------------------------------------------
+    */
 
+    private function writeRiwayat(MasterIngredientModels $ingredient, string $action, ?array $changes, Carbon $now)
+    {
+        $user = Auth::user();
+
+        RiwayatMasterIngredientModels::create([
+            'riwayat_master_ingredient_code' => $this->generateRiwayatIngredientCode($now),
+            'master_ingredient_code'         => $ingredient->master_ingredient_code,
+            'action'                         => $action,
+            'ingredient_code'                => $ingredient->ingredient_code,
+            'name'                           => $ingredient->name,
+            'unit'                           => $ingredient->unit,
+            'type'                           => $ingredient->type,
+            'source_master_ingredient_code'  => $ingredient->source_master_ingredient_code,
+            'is_active'                      => $ingredient->is_active,
+            'changes'                        => $changes,
+            'user_id'                        => $user?->getAuthIdentifier(),
+            'user_name'                      => $user?->name,
+            'action_at'                      => $now,
+        ]);
+    }
+
+    /**
+     * @return array<string, array{old: mixed, new: mixed}>
+     */
+    private function collectChanges(array $before, array $after): array
+    {
+        $changes = [];
+
+        foreach (self::TRACKED_FIELDS as $field) {
+            if (($before[$field] ?? null) !== ($after[$field] ?? null)) {
+                $changes[$field] = [
+                    'old' => $before[$field] ?? null,
+                    'new' => $after[$field] ?? null,
+                ];
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Bahan dianggap "sudah dipakai" kalau pernah punya pembelian (termasuk yang
+     * dibatalkan), pengolahan, takaran resep, atau menjadi sumber bahan olahan.
+     */
     public function isUsed(MasterIngredientModels $ingredient): bool
     {
         return $ingredient->purchases()->exists()
@@ -414,6 +559,10 @@ class IngredientService
         ];
     }
 
+    /**
+     * Pilihan bahan sumber: bahan mentah yang aktif, ditambah sumber yang sedang
+     * dipakai (kalau sudah nonaktif) supaya tidak hilang dari pilihan saat edit.
+     */
     private function selectableRawIngredients(?string $currentSourceCode = null)
     {
         return MasterIngredientModels::query()

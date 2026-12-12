@@ -195,6 +195,7 @@ class MenuCostCalculationTest extends TestCase
         ?MasterIngredientModels $source = null
     ): MasterIngredientModels {
         return MasterIngredientModels::create([
+            'master_ingredient_code' => $this->testCode('BH'),
             'ingredient_code' => $code,
             'name' => $name,
             'unit' => $unit,
@@ -211,6 +212,7 @@ class MenuCostCalculationTest extends TestCase
     ): TrxPurchaseModels {
         return TrxPurchaseModels::create([
             'master_ingredient_code' => $ingredient->master_ingredient_code,
+            'trx_purchase_code' => $this->testCode('PB'),
             'purchased_at' => $date,
             'quantity' => $quantity,
             'total_price' => $totalPrice,
@@ -225,6 +227,7 @@ class MenuCostCalculationTest extends TestCase
     ): TrxProcessingBatchModels {
         return TrxProcessingBatchModels::create([
             'master_ingredient_code' => $ingredient->master_ingredient_code,
+            'trx_processing_batch_code' => $this->testCode('PG'),
             'processed_at' => $date,
             'input_quantity' => $inputQuantity,
             'output_quantity' => $outputQuantity,
@@ -234,6 +237,7 @@ class MenuCostCalculationTest extends TestCase
     private function makeMenu(string $code, string $name, string $sellingPrice): MasterMenuModels
     {
         return MasterMenuModels::create([
+            'master_menu_code' => $this->testCode('MN'),
             'menu_code' => $code,
             'name' => $name,
             'selling_price' => $sellingPrice,
@@ -247,6 +251,7 @@ class MenuCostCalculationTest extends TestCase
     ): MasterRecipeItemModels {
         return MasterRecipeItemModels::create([
             'master_menu_code' => $menu->master_menu_code,
+            'master_recipe_item_code' => $this->testCode('RS'),
             'master_ingredient_code' => $ingredient->master_ingredient_code,
             'quantity' => $quantity,
         ]);

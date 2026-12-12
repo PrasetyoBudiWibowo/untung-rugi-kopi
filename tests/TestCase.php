@@ -22,4 +22,12 @@ abstract class TestCase extends BaseTestCase
 
         return $app;
     }
+
+    protected function testCode(string $prefix): string
+    {
+        static $sequence = 0;
+        $sequence++;
+
+        return sprintf('%s-TEST-%04d', $prefix, $sequence);
+    }
 }

@@ -171,6 +171,7 @@ class IngredientTest extends TestCase
         $ingredient = $this->makeIngredient('GULA', 'Gula', 'gram');
 
         TrxPurchaseModels::create([
+            'trx_purchase_code' => $this->testCode('PB'),
             'master_ingredient_code' => $ingredient->master_ingredient_code,
             'purchased_at' => '2026-12-01',
             'quantity' => '1000',
@@ -214,11 +215,13 @@ class IngredientTest extends TestCase
     {
         $ingredient = $this->makeIngredient('SUSU', 'Susu', 'ml');
         $menu = MasterMenuModels::create([
+            'master_menu_code' => $this->testCode('MN'),
             'menu_code' => 'KS-01',
             'name' => 'Kopi Susu',
             'selling_price' => '18000',
         ]);
         MasterRecipeItemModels::create([
+            'master_recipe_item_code' => $this->testCode('RS'),
             'master_menu_code' => $menu->master_menu_code,
             'master_ingredient_code' => $ingredient->master_ingredient_code,
             'quantity' => '150',
@@ -311,6 +314,7 @@ class IngredientTest extends TestCase
         bool $active = true
     ): MasterIngredientModels {
         return MasterIngredientModels::create([
+            'master_ingredient_code' => $this->testCode('BH'),
             'ingredient_code' => $code,
             'name' => $name,
             'unit' => $unit,
