@@ -3,6 +3,7 @@
 use App\Http\Controllers\IngredientController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\ProcessingController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -36,4 +37,15 @@ Route::middleware('auth')->group(function () {
     Route::post('purchases', [PurchaseController::class, 'createPurchase'])->name('purchases.store');
     Route::put('purchases/{code}', [PurchaseController::class, 'updatePurchase'])->name('purchases.update');
     Route::post('purchases/{code}/cancel', [PurchaseController::class, 'cancelPurchase'])->name('purchases.cancel');
+
+    // Pengolahan: halaman (Blade)
+    Route::get('processings', [ProcessingController::class, 'index'])->name('processings.index');
+    Route::get('processings/create', [ProcessingController::class, 'create'])->name('processings.create');
+    Route::get('processings/{processing}', [ProcessingController::class, 'show'])->name('processings.show');
+    Route::get('processings/{processing}/edit', [ProcessingController::class, 'edit'])->name('processings.edit');
+
+    // Pengolahan: aksi (JSON)
+    Route::post('processings', [ProcessingController::class, 'createProcessing'])->name('processings.store');
+    Route::put('processings/{code}', [ProcessingController::class, 'updateProcessing'])->name('processings.update');
+    Route::post('processings/{code}/cancel', [ProcessingController::class, 'cancelProcessing'])->name('processings.cancel');
 });

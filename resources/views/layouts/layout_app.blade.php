@@ -13,6 +13,7 @@
     $navItems = [
     ['label' => 'Bahan', 'route' => 'ingredients.index', 'pattern' => 'ingredients.*'],
     ['label' => 'Pembelian', 'route' => 'purchases.index', 'pattern' => 'purchases.*'],
+    ['label' => 'Pengolahan', 'route' => 'processings.index', 'pattern' => 'processings.*'],
     ];
     @endphp
 
