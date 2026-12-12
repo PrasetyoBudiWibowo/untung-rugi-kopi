@@ -126,12 +126,18 @@ Masalah Mas Dimas juga jelas: ia perlu tahu menu mana yang rugi, bukan sekadar d
 | Hapus data | Tidak ada tombol hapus, hanya nonaktifkan atau batalkan, dan tercatat di riwayat | Data yang sudah dipakai menghitung modal tidak boleh hilang |
 | Tombol Simpan ditekan berkali-kali | Tombol dikunci, ada token sekali pakai, dan ada aturan unik di database | Satu lapis saja masih bisa lolos |
 | Menu yang bahannya belum pernah dibeli | Tampil "Data belum lengkap", modal tidak ditebak | Angka tebakan bisa menyesatkan pemilik |
-| Tampilan dan bahasa | Seluruh tampilan berbahasa Indonesia dengan Tailwind lewat CDN. Zona waktu `Asia/Jakarta`. | Pemilik non-teknis. CDN dipilih agar penguji tidak perlu menginstal Node.js. |
+| Tampilan dan bahasa | Teks berbahasa Indonesia, Tailwind lewat CDN, zona waktu `Asia/Jakarta` | Pemilik non-teknis. CDN dipilih agar penguji tidak perlu menginstal Node.js |
 
 ## 4. Yang Belum Selesai
 
-Semua empat hal wajib untuk Kasus B sudah berjalan dan memiliki test. Dari masalah lanjutan (tidak wajib):
+Empat hal wajib untuk Kasus B sudah berjalan dan ada test-nya. Saran harga jual (lanjutan 3) juga sudah ada, di halaman Ringkasan. Yang belum:
 
-- **Harga rata-rata beberapa pembelian (lanjutan 1): belum dikerjakan.** Biaya bahan saat ini memakai harga pembelian **terakhir**, sesuai ketentuan dasar soal.
-- **Penjualan harian dengan laba yang dibekukan (lanjutan 2): belum dikerjakan.** Aplikasi belum punya halaman pencatatan penjualan harian.
-- Saran harga jual (lanjutan 3) sudah ada, di halaman Ringkasan.
+- **Harga rata-rata dari beberapa pembelian (lanjutan 1):** belum dikerjakan. Biaya bahan memakai harga pembelian terakhir, sesuai ketentuan dasar soal.
+- **Penjualan harian dengan laba yang dibekukan (lanjutan 2):** belum dikerjakan. Belum ada halaman pencatatan penjualan.
+
+Kekurangan kecil yang saya tahu:
+
+- Nama bulan pada tanggal masih bahasa Inggris (misalnya "12 Dec 2026").
+- Tampilan butuh internet karena Tailwind dimuat dari CDN.
+- Hanya ada satu akun pemilik, tanpa peran lain.
+- Belum ada test otomatis lewat browser, hanya test di sisi server.
