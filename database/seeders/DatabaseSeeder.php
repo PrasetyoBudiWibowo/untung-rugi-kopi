@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             OwnerUserSeeder::class,
+            SampleCoffeeShopSeeder::class,
         ]);
     }
 }
