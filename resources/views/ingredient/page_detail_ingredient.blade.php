@@ -22,8 +22,8 @@
         </a>
 
         @if ($ingredient->is_active)
-        <form method="POST" action="{{ route('ingredients.deactivate', $ingredient) }}"
-            onsubmit="return confirm('Nonaktifkan bahan ini?');">
+        <form method="POST" action="{{ route('ingredients.deactivate', $ingredient) }}" data-ajax-form
+            data-confirm="Nonaktifkan bahan ini?">
             @csrf
             <button type="submit"
                 class="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
@@ -31,7 +31,7 @@
             </button>
         </form>
         @else
-        <form method="POST" action="{{ route('ingredients.activate', $ingredient) }}">
+        <form method="POST" action="{{ route('ingredients.activate', $ingredient) }}" data-ajax-form>
             @csrf
             <button type="submit"
                 class="rounded-md border border-green-300 bg-white px-3 py-2 text-sm font-medium text-green-800 hover:bg-green-50">
@@ -40,6 +40,10 @@
         </form>
         @endif
     </div>
+</div>
+
+<div class="mt-4">
+    <x-alert.common.alert_ajax_message />
 </div>
 
 <div class="mt-5 grid gap-5 lg:grid-cols-2">
@@ -153,4 +157,6 @@
 <div class="mt-3">
     <x-table.ingredient.table_riwayat_ingredient :riwayat="$riwayat" />
 </div>
+
+<x-script.common.script_ajax_form />
 @endsection

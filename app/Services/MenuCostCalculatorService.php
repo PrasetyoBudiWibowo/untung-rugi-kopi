@@ -19,6 +19,7 @@ class MenuCostCalculatorService
     public function calculateMenu(MasterMenuModels $menu): array
     {
         $recipeItems = $menu->recipeItems()
+            ->where('is_active', true)
             ->with('ingredient')
             ->orderBy('created_at')
             ->orderBy('master_recipe_item_code')

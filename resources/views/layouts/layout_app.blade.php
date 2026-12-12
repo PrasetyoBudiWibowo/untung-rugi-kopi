@@ -11,9 +11,10 @@
 <body class="min-h-screen bg-stone-100 text-stone-800 antialiased">
     @php
     $navItems = [
-    ['label' => 'Bahan', 'route' => 'ingredients.index', 'pattern' => 'ingredients.*'],
-    ['label' => 'Pembelian', 'route' => 'purchases.index', 'pattern' => 'purchases.*'],
-    ['label' => 'Pengolahan', 'route' => 'processings.index', 'pattern' => 'processings.*'],
+    ['label' => 'Bahan', 'route' => 'ingredients.index', 'pattern' => ['ingredients.*']],
+    ['label' => 'Pembelian', 'route' => 'purchases.index', 'pattern' => ['purchases.*']],
+    ['label' => 'Pengolahan', 'route' => 'processings.index', 'pattern' => ['processings.*']],
+    ['label' => 'Menu', 'route' => 'menus.index', 'pattern' => ['menus.*', 'recipe-items.*']],
     ];
     @endphp
 
@@ -24,7 +25,7 @@
             <nav class="flex flex-wrap items-center gap-1 text-sm">
                 @foreach ($navItems as $item)
                 <a href="{{ route($item['route']) }}"
-                    class="rounded-md px-3 py-2 font-medium {{ request()->routeIs($item['pattern']) ? 'bg-amber-100 text-amber-900' : 'text-stone-600 hover:bg-stone-100' }}">
+                    class="rounded-md px-3 py-2 font-medium {{ request()->routeIs(...$item['pattern']) ? 'bg-amber-100 text-amber-900' : 'text-stone-600 hover:bg-stone-100' }}">
                     {{ $item['label'] }}
                 </a>
                 @endforeach

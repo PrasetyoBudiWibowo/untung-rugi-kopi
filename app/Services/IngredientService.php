@@ -422,7 +422,9 @@ class IngredientService
 
             $menuNames = MasterMenuModels::query()
                 ->active()
-                ->whereHas('recipeItems', fn($query) => $query->where('master_ingredient_code', $current->master_ingredient_code))
+                ->whereHas('recipeItems', fn($query) => $query
+                    ->where('is_active', true)
+                    ->where('master_ingredient_code', $current->master_ingredient_code))
                 ->orderBy('name')
                 ->pluck('name');
 
