@@ -20,7 +20,7 @@
         </div>
     </main>
 
-    <x-script_submit_once />
+    <x-script.common.script_submit_once />
 </body>
 
 </html>

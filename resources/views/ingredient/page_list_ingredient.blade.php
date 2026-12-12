@@ -81,14 +81,14 @@
                 <td class="px-4 py-3">{{ $ingredient->isProcessed() ? 'Olahan' : 'Mentah' }}</td>
                 <td class="px-4 py-3">
                     @if ($cost['cost'] !== null)
-                    <x-text_rupiah :value="$cost['cost']" :decimals="2" />
+                    <x-text.common.text_rupiah :value="$cost['cost']" :decimals="2" />
                     <span class="text-stone-400">/ {{ $ingredient->unit }}</span>
                     @else
                     <span class="text-amber-700">{{ ucfirst($cost['reason']) }}</span>
                     @endif
                 </td>
                 <td class="px-4 py-3">
-                    <x-badge_active_status :active="$ingredient->is_active" />
+                    <x-badge.common.badge_active_status :active="$ingredient->is_active" />
                 </td>
                 <td class="whitespace-nowrap px-4 py-3 text-right">
                     <a href="{{ route('ingredients.show', $ingredient) }}"

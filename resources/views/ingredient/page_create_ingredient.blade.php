@@ -11,10 +11,10 @@
     bubuk kopi dari biji kopi.</p>
 
 <div class="max-w-xl">
-    <x-alert_ajax_message />
-    <x-form_create_ingredient :raw-ingredients="$rawIngredients" />
+    <x-alert.common.alert_ajax_message />
+    <x-form.ingredient.form_create_ingredient :raw-ingredients="$rawIngredients" />
 </div>
 
-<x-script_ajax_form />
-<x-script_uppercase_input />
+<x-script.common.script_ajax_form />
+<x-script.common.script_uppercase_input />
 @endsection

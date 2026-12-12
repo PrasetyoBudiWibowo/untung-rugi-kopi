@@ -11,7 +11,7 @@
         <h1 class="text-2xl font-bold text-stone-900">{{ $ingredient->name }}</h1>
         <p class="mt-1 flex items-center gap-2 text-sm text-stone-500">
             <span>Kode {{ $ingredient->ingredient_code }}</span>
-            <x-badge_active_status :active="$ingredient->is_active" />
+            <x-badge.common.badge_active_status :active="$ingredient->is_active" />
         </p>
     </div>
 
@@ -94,7 +94,7 @@
         <p class="mt-3 text-sm text-stone-500">Biaya per satuan saat ini</p>
         <p class="text-2xl font-bold text-stone-900">
             @if ($unitCost['cost'] !== null)
-            <x-text_rupiah :value="$unitCost['cost']" :decimals="2" />
+            <x-text.common.text_rupiah :value="$unitCost['cost']" :decimals="2" />
             <span class="text-base font-normal text-stone-400">/ {{ $ingredient->unit }}</span>
             @else
             <span class="text-lg font-semibold text-amber-700">{{ ucfirst($unitCost['reason']) }}</span>
@@ -151,6 +151,6 @@
 
 <h2 class="mt-8 text-lg font-semibold text-stone-900">Riwayat perubahan</h2>
 <div class="mt-3">
-    <x-table_riwayat_ingredient :riwayat="$riwayat" />
+    <x-table.ingredient.table_riwayat_ingredient :riwayat="$riwayat" />
 </div>
 @endsection

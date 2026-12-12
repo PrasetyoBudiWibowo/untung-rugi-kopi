@@ -12,6 +12,7 @@
     @php
     $navItems = [
     ['label' => 'Bahan', 'route' => 'ingredients.index', 'pattern' => 'ingredients.*'],
+    ['label' => 'Pembelian', 'route' => 'purchases.index', 'pattern' => 'purchases.*'],
     ];
     @endphp
 
@@ -42,12 +43,12 @@
     </header>
 
     <main class="mx-auto max-w-6xl px-4 py-6">
-        <x-alert_flash_message />
+        <x-alert.common.alert_flash_message />
 
         @yield('content')
     </main>
 
-    <x-script_submit_once />
+    <x-script.common.script_submit_once />
 </body>
 
 </html>

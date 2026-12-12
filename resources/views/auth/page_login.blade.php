@@ -3,7 +3,7 @@
 @section('title', 'Masuk')
 
 @section('content')
-<x-alert_flash_message />
+<x-alert.common.alert_flash_message />
 
-<x-form_login />
+<x-form.auth.form_login />
 @endsection

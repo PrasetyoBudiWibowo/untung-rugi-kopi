@@ -8,7 +8,7 @@ focus:outline-none focus:ring-2 focus:ring-amber-200';
 <form method="POST" action="{{ route('ingredients.store') }}" data-ajax-form
     class="space-y-5 rounded-xl bg-white p-6 shadow-sm ring-1 ring-stone-200">
     @csrf
-    <x-form_token_field />
+    <x-form.common.form_token_field />
 
     <div>
         <label for="ingredient_code" class="block text-sm font-medium text-stone-700">Kode bahan</label>

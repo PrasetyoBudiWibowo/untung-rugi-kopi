@@ -10,10 +10,10 @@
 <p class="mb-5 text-sm text-stone-500">{{ $ingredient->name }} ({{ $ingredient->ingredient_code }})</p>
 
 <div class="max-w-xl">
-    <x-alert_ajax_message />
-    <x-form_edit_ingredient :ingredient="$ingredient" :raw-ingredients="$rawIngredients" :locks="$locks" />
+    <x-alert.common.alert_ajax_message />
+    <x-form.ingredient.form_edit_ingredient :ingredient="$ingredient" :raw-ingredients="$rawIngredients" :locks="$locks" />
 </div>
 
-<x-script_ajax_form />
-<x-script_uppercase_input />
+<x-script.common.script_ajax_form />
+<x-script.common.script_uppercase_input />
 @endsection
