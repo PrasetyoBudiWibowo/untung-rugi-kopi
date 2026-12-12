@@ -1,66 +1,137 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Untung Rugi Kopi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web untuk Mas Dimas, pemilik kedai kopi kecil, agar tahu **modal sebenarnya per gelas** dan **menu mana yang diam-diam rugi**. Pemilik mencatat bahan, pembelian, pengolahan (biji kopi menjadi bubuk), dan resep menu. Modal, untung, dan rugi dihitung otomatis dan selalu mengikuti harga pembelian terbaru.
 
-## About Laravel
+Kasus yang dipilih: **B. Untung Rugi per Gelas Kopi**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Cara Menjalankan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Tech stack dan versi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Bagian | Yang dipakai |
+| --- | --- |
+| Bahasa dan framework | PHP 8.2 (dikembangkan dengan 8.2.12), Laravel 11 (11.57) |
+| Database | PostgreSQL 16 (PostgreSQL 14 atau lebih baru seharusnya cukup) |
+| Tampilan | Blade dan Tailwind CSS lewat CDN (tidak perlu Node.js atau npm) |
+| Login | Fitur bawaan Laravel (`Auth`), tanpa registrasi publik |
+| Test | PHPUnit lewat `php artisan test` |
+| Dependensi | Composer 2 (dikembangkan dengan 2.8.4) |
 
-## Learning Laravel
+### Prasyarat yang harus terinstall
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.2 atau lebih baru, dengan ekstensi `pdo_pgsql` dan `pgsql` aktif (cek dengan `php -m`). Di Windows, hilangkan tanda `;` di depan `extension=pdo_pgsql` dan `extension=pgsql` pada `php.ini`.
+- Composer 2.
+- PostgreSQL yang sudah berjalan, beserta akses ke pengguna database (contoh: `postgres`).
+- Git.
+- **Koneksi internet** saat membuka aplikasi, karena Tailwind CSS dimuat dari CDN (`cdn.jsdelivr.net`). Tanpa internet, aplikasi tetap berfungsi tetapi tampilannya tidak berformat.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Cara mengisi konfigurasi (.env)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/PrasetyoBudiWibowo/untung-rugi-kopi.git
+cd untung-rugi-kopi
+composer install
+```
 
-## Laravel Sponsors
+Salin contoh konfigurasi, lalu buat kunci aplikasi:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+# Linux / macOS / Git Bash
+cp .env.example .env
 
-### Premium Partners
+# Windows (Command Prompt)
+copy .env.example .env
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+php artisan key:generate
+```
 
-## Contributing
+Buka file `.env`, lalu **isi `DB_PASSWORD`** dengan kata sandi pengguna PostgreSQL Anda. Nilai bawaannya:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=untung_rugi_kopi
+DB_USERNAME=postgres
+DB_PASSWORD="your_password"
+```
 
-## Code of Conduct
+Sesuaikan `DB_HOST`, `DB_PORT`, atau `DB_USERNAME` bila PostgreSQL Anda berbeda. Zona waktu aplikasi sudah `Asia/Jakarta`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Cara menyiapkan database
 
-## Security Vulnerabilities
+Buat database kosong bernama `untung_rugi_kopi`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+# lewat psql
+psql -U postgres -c "CREATE DATABASE untung_rugi_kopi;"
 
-## License
+# atau lewat createdb
+createdb -U postgres untung_rugi_kopi
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+(Bisa juga membuatnya lewat pgAdmin: klik kanan *Databases*, lalu *Create*.)
+
+Buat tabel dan isi data contoh:
+
+```bash
+php artisan migrate --seed
+```
+
+Perintah ini membuat semua tabel, akun pemilik, serta **data contoh kedai kopi** (bahan, pembelian, pengolahan, 4 menu dengan resep) sesuai contoh di soal, sehingga halaman Ringkasan langsung terisi.
+
+Mengulang dari awal kapan saja: `php artisan migrate:fresh --seed` (menghapus semua data di database ini).
+
+### Cara menjalankan aplikasi
+
+```bash
+php artisan serve
+```
+
+Buka **http://localhost:8000**, lalu masuk dengan akun di bagian 2.
+
+### Menjalankan test otomatis (opsional)
+
+Test memakai database terpisah bernama `untung_rugi_kopi_test`. Buat dulu database kosongnya:
+
+```bash
+psql -U postgres -c "CREATE DATABASE untung_rugi_kopi_test;"
+php artisan test
+```
+
+Semua test harus lulus. Test menolak berjalan kalau nama database tidak berakhiran `_test`, supaya data kedai tidak pernah terhapus tanpa sengaja.
+
+## 2. Akun Uji Coba
+
+Satu kedai dengan satu pemilik, sehingga hanya ada satu akun. Tidak ada halaman registrasi.
+
+| Role | Email | Password | Yang bisa dilakukan |
+| --- | --- | --- | --- |
+| Pemilik Kedai | pemilik@untungrugikopi.test | password123 | Semuanya: melihat ringkasan untung rugi, mengelola bahan, mencatat pembelian dan pengolahan, menyusun menu dan resep, serta melihat riwayat perubahan |
+
+## 3. Keputusan dan Asumsi
+
+**Kenapa memilih kasus ini:** Kasus B berpusat pada logika bisnis dan ketelitian hitung. Saya ingin menunjukkan angka yang bisa dipercaya:
+
+- modal bahan olahan yang benar,
+- modal ikut berubah otomatis saat harga baru dicatat,
+- setiap angka bisa ditelusuri asalnya lewat riwayat.
+
+Masalah Mas Dimas juga jelas: ia perlu tahu menu mana yang rugi, bukan sekadar daftar data.
+
+| Hal yang kurang jelas | Keputusan saya | Alasannya |
+| --- | --- | --- |
+| "Pembelian terakhir" itu yang mana | Yang tanggal belinya paling baru, bukan yang terakhir diketik | Pembelian lama bisa dicatat belakangan |
+| Modal bahan olahan | Harga bahan asal × jumlah yang diolah ÷ berat hasil | Sesuai soal, penyusutan ikut masuk ke modal |
+| Hapus data | Tidak ada tombol hapus, hanya nonaktifkan atau batalkan, dan tercatat di riwayat | Data yang sudah dipakai menghitung modal tidak boleh hilang |
+| Tombol Simpan ditekan berkali-kali | Tombol dikunci, ada token sekali pakai, dan ada aturan unik di database | Satu lapis saja masih bisa lolos |
+| Menu yang bahannya belum pernah dibeli | Tampil "Data belum lengkap", modal tidak ditebak | Angka tebakan bisa menyesatkan pemilik |
+| Tampilan dan bahasa | Seluruh tampilan berbahasa Indonesia dengan Tailwind lewat CDN. Zona waktu `Asia/Jakarta`. | Pemilik non-teknis. CDN dipilih agar penguji tidak perlu menginstal Node.js. |
+
+## 4. Yang Belum Selesai
+
+Semua empat hal wajib untuk Kasus B sudah berjalan dan memiliki test. Dari masalah lanjutan (tidak wajib):
+
+- **Harga rata-rata beberapa pembelian (lanjutan 1): belum dikerjakan.** Biaya bahan saat ini memakai harga pembelian **terakhir**, sesuai ketentuan dasar soal.
+- **Penjualan harian dengan laba yang dibekukan (lanjutan 2): belum dikerjakan.** Aplikasi belum punya halaman pencatatan penjualan harian.
+- Saran harga jual (lanjutan 3) sudah ada, di halaman Ringkasan.
